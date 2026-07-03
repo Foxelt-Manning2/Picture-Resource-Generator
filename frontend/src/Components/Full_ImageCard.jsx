@@ -79,15 +79,15 @@ const FullImageCard = ({ src, alt, query = '', source = '', onClose }) => {
   }
 
   return createPortal(
-    <div className='fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4'>
+    <div className='lightbox-shell'>
       <div className='absolute inset-0' onClick={onClose} />
 
-      <div className='relative max-w-[95vw] max-h-[95vh]'>
+      <div className='lightbox-frame'>
         {/* subtle backdrop behind the close button to ensure visibility */}
-        <span className='absolute top-2 right-2 w-12 h-12 rounded-full bg-black/40 z-10 blur-sm' aria-hidden />
+        <span className='absolute right-2 top-2 z-10 h-12 w-12 rounded-full bg-black/40 blur-sm' aria-hidden />
         <button
           onClick={onClose}
-          className='absolute top-3 right-3 z-20 bg-[#E60023]/95 text-white p-3 rounded-full hover:opacity-95 shadow-2xl ring-2 ring-white/20 backdrop-blur-sm'
+          className='lightbox-close'
           aria-label='Close'
           title='Close'
         >
@@ -99,7 +99,7 @@ const FullImageCard = ({ src, alt, query = '', source = '', onClose }) => {
         <div className='absolute top-3 left-3 z-20 flex flex-wrap gap-2'>
           <button
             onClick={handleDownload}
-            className='bg-[#E60023] text-white px-3 py-2 rounded-md hover:opacity-90'
+            className='lightbox-download'
           >
             {saving ? 'Saving...' : 'Download'}
           </button>
@@ -107,7 +107,7 @@ const FullImageCard = ({ src, alt, query = '', source = '', onClose }) => {
 
         <button
           onClick={handleSave}
-          className={`absolute bottom-3 left-3 z-20 rounded-full p-3 shadow-2xl ring-2 transition-colors backdrop-blur-sm ${saved ? 'bg-[#E60023] text-white ring-white/20' : 'bg-white text-[#E60023] ring-[#E60023]/20 hover:bg-gray-100'}`}
+          className={`lightbox-save ${saved ? 'lightbox-save-active' : 'lightbox-save-inactive'}`}
           title={saved ? 'Remove from collections' : 'Save to collections'}
           aria-label={saved ? 'Remove from collections' : 'Save to collections'}
         >
@@ -117,7 +117,7 @@ const FullImageCard = ({ src, alt, query = '', source = '', onClose }) => {
         </button>
 
         {feedback && (
-          <div className={`absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-xs sm:text-sm font-bold shadow-2xl ring-1 backdrop-blur-md ${feedbackType === 'remove' ? 'text-[#E60023] ring-[#E60023]/20' : 'text-[#E60023] ring-[#E60023]/20'}`}>
+          <div className='toast-pill toast-pill-accent absolute bottom-4 left-1/2 z-20 -translate-x-1/2 text-xs font-bold sm:text-sm'>
             {feedback}
           </div>
         )}
@@ -125,7 +125,7 @@ const FullImageCard = ({ src, alt, query = '', source = '', onClose }) => {
         <img
           src={src}
           alt={alt || 'Full view'}
-          className='block max-w-full max-h-[92vh] rounded-lg shadow-2xl mx-auto object-contain'
+          className='block max-h-[92vh] max-w-full rounded-lg object-contain shadow-2xl mx-auto'
           onClick={(e) => e.stopPropagation()}
         />
       </div>

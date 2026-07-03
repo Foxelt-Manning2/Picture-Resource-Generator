@@ -63,12 +63,12 @@ const PwaInstallButton = () => {
   if (isStandalone || dismissed) return null
 
   return (
-    <div className='fixed bottom-4 left-1/2 z-[1000] w-[min(92vw,420px)] -translate-x-1/2'>
-      <div className='relative rounded-2xl border border-white/10 bg-[#151515]/95 px-4 py-3 shadow-2xl backdrop-blur-md'>
+    <div className='install-banner'>
+      <div className='install-card'>
         <button
           type='button'
           onClick={handleDismiss}
-          className='absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[#E60023] text-white/90 transition-colors hover:bg-[#c9001f] hover:text-white'
+          className='install-dismiss'
           aria-label='Dismiss PWA banner'
           title='Dismiss'
         >
@@ -89,7 +89,7 @@ const PwaInstallButton = () => {
           <button
             type='button'
             onClick={handleInstall}
-             className='shrink-0 rounded-full bg-white mt-8 px-2 py-1 translate-y-[4px] text-xs sm:text-sm font-bold text-black shadow-lg transition-transform hover:scale-[1.02]'
+             className='install-action mt-8 translate-y-1'
             title={canInstall ? 'Install the app' : 'Install instructions'}
           >
             {canInstall ? 'Install app' : 'Help'}
@@ -97,7 +97,7 @@ const PwaInstallButton = () => {
         </div>
 
         {showHelp && !canInstall && (
-        <div className='absolute left-0 right-0 bottom-full mb-5 rounded-2xl border border-white/10 bg-[#171717] p-3 text-left text-xs text-gray-300 shadow-2xl z-[100]'>
+        <div className='install-help'>
           <div className='font-bold text-white mb-1'>Install this app</div>
           <p className='leading-5'>
             If your browser does not show the install prompt, open the browser menu and choose
@@ -109,7 +109,7 @@ const PwaInstallButton = () => {
           <button
             type='button'
             onClick={() => setShowHelp(false)}
-            className='mt-3 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-black'
+            className='install-help-close'
           >
             Close
           </button>

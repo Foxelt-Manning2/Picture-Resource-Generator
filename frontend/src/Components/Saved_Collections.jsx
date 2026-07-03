@@ -25,27 +25,27 @@ const SavedCollections = ({ onSearch }) => {
   }, [items]);
 
   if (!items || items.length === 0) return (
-    <div className='py-24 text-center'>
-      <h2 className='text-3xl font-bold'>No saved images yet</h2>
-      <p className='mt-4 text-gray-400'>Click the heart on any image to save it here.</p>
+    <div className='empty-state'>
+      <h2 className='section-heading'>No saved images yet</h2>
+      <p className='empty-state-copy'>Click the heart on any image to save it here.</p>
     </div>
   )
 
   return (
-    <div className='py-6 sm:py-8 space-y-6 sm:space-y-8'>
-      <h2 className='text-xl sm:text-2xl font-bold mb-2'>Saved Collections</h2>
+    <div className='space-y-6 py-6 sm:space-y-8 sm:py-8'>
+      <h2 className='section-title mb-2'>Saved Collections</h2>
 
       {Object.keys(groups).map((groupKey) => (
-        <section key={groupKey} className='bg-[#0b0b0b] p-3 sm:p-4 rounded-2xl'>
+        <section key={groupKey} className='section-panel-compact'>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4'>
             <div>
-              <div className='text-base sm:text-lg font-semibold break-words'>{groupKey}</div>
+              <div className='text-base font-semibold sm:text-lg'>{groupKey}</div>
               <div className='text-sm text-gray-400'>{groups[groupKey].length} item{groups[groupKey].length > 1 ? 's' : ''}</div>
             </div>
             <div className='flex flex-wrap gap-2'>
               <button
                 onClick={() => onSearch?.(groupKey === 'No query' ? '' : groupKey, groups[groupKey]?.[0]?.source)}
-                className='bg-white text-black px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold w-full sm:w-auto'
+                className='button-secondary w-full sm:w-auto'
               >
                 Search this group
               </button>
@@ -55,7 +55,7 @@ const SavedCollections = ({ onSearch }) => {
                   groups[groupKey].forEach(i => removeFromCollection(i.id));
                   setItems(getCollections());
                 }}
-                className='text-red-400 text-xs sm:text-sm w-full sm:w-auto'
+                className='button-link-danger w-full sm:w-auto'
               >
                 Remove group
               </button>
@@ -64,11 +64,11 @@ const SavedCollections = ({ onSearch }) => {
 
           <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4'>
             {groups[groupKey].map(item => (
-              <div key={item.id} className='bg-[#111] p-2 rounded-2xl'>
+              <div key={item.id} className='soft-card p-2'>
                 <img
                   src={item.url}
                   alt={item.query || 'saved'}
-                  className='w-full aspect-[3/4] sm:aspect-auto sm:h-48 object-cover rounded-xl cursor-zoom-in'
+                  className='w-full aspect-3/4 sm:aspect-auto sm:h-48 object-cover rounded-xl cursor-zoom-in'
                   onClick={() => setActive(item.url)}
                   onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/400x600/333/ffffff?text=No+Preview' }}
                 />
@@ -80,13 +80,13 @@ const SavedCollections = ({ onSearch }) => {
                   <div className='flex flex-row sm:flex-col gap-2'>
                     <button
                       onClick={() => onSearch?.(item.query, item.source)}
-                      className='bg-white text-black px-2 py-1.5 rounded-full text-[11px] sm:text-sm w-full sm:w-auto'
+                      className='button-secondary w-full px-2 py-1.5 text-[11px] sm:w-auto sm:text-sm'
                     >
                       Search
                     </button>
                     <button
                       onClick={() => handleRemove(item.id)}
-                      className='text-red-400 text-[11px] sm:text-sm w-full sm:w-auto'
+                      className='button-link-danger w-full text-[11px] sm:w-auto sm:text-sm'
                     >
                       Remove
                     </button>

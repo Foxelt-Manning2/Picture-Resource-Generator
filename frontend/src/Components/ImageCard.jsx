@@ -26,10 +26,10 @@ const ImageCard = ({ data, query }) => {
 
   return (
     <>
-      <div onClick={() => setActive(ImageUrl)} className='relative group cursor-zoom-in overflow-hidden rounded-2xl bg-[#222] shadow-sm'> 
+      <div onClick={() => setActive(ImageUrl)} className='image-tile group'> 
         {/* Pinterest-style Hover Overlay */}
-        <div className='absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-between p-4'>
-          <div className='flex justify-end'>
+        <div className='image-tile-overlay'>
+          <div className='image-tile-actions'>
             <button
               onClick={async (e) => {
                 e.stopPropagation();
@@ -79,7 +79,7 @@ const ImageCard = ({ data, query }) => {
                   setSaving(false);
                 }
               }}
-              className='bg-[#E60023] text-white px-5 py-2.5 rounded-full font-bold text-sm hover:bg-[#ad001a] transition-colors shadow-md'
+              className='save-pill save-pill-active'
             >
               {saving ? 'Saving...' : 'Save'}
             </button>
@@ -109,7 +109,7 @@ const ImageCard = ({ data, query }) => {
                 setToastKind('remove');
                 setToast('Removed from collections');
               }}
-              className={`${saved ? 'bg-[#E60023] text-white' : 'bg-white/90 hover:bg-white text-black'} p-2 rounded-full transition-colors cursor-pointer shadow-sm`}
+              className={`${saved ? 'icon-circle icon-circle-active' : 'icon-circle icon-circle-inactive'}`}
             >
                 <svg className="w-5 h-5" fill={saved ? 'white' : 'currentColor'} viewBox="0 0 24 24">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -121,7 +121,7 @@ const ImageCard = ({ data, query }) => {
         <img 
           src={ImageUrl} 
           alt={query || "Inspiration"} 
-          className='w-full aspect-[3/4] sm:aspect-auto sm:h-auto object-cover transition-transform duration-500 group-hover:scale-110'
+          className='image-tile-media aspect-3/4 sm:aspect-auto sm:h-auto'
           loading="lazy"
           onError={(e) => {
             // Graceful fallback for broken images
@@ -136,7 +136,7 @@ const ImageCard = ({ data, query }) => {
       )}
 
       {toast && createPortal(
-        <div className={`fixed bottom-6 left-1/2 z-[10000] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-2xl ring-1 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-200 ${toastKind === 'remove' ? 'text-[#E60023] ring-[#E60023]/20' : 'text-[#E60023] ring-[#E60023]/20'}`}>
+        <div className='toast-pill toast-pill-accent animate-in fade-in slide-in-from-bottom-2 duration-200'>
           {toast}
         </div>,
         document.body
