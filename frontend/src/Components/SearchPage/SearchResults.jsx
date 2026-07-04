@@ -9,7 +9,22 @@ const SearchResults = ({ loading, activePage, imageData, visiblityCount, onLoadM
     )
   }
 
-  if (!imageData[activePage]?.length) return null
+  if (!imageData[activePage]?.length) {
+    return (
+      <section className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <div className="rounded-2xl border border-dashed border-white/10 bg-[#171717] p-6 text-center sm:p-10">
+          <div className="text-lg font-semibold text-white">
+            {query ? `No ${activePage} results found` : `No ${activePage} results loaded yet`}
+          </div>
+          <p className="mt-2 text-sm text-gray-400">
+            {query
+              ? 'Try a different search term or wait for more Dribbble results to load.'
+              : 'Use the featured searches above or connect Dribbble first if the banner is still visible.'}
+          </p>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section>

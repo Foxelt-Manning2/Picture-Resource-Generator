@@ -27,6 +27,8 @@ const FEATURED_TERMS = [
     'nature textures'
 ]
 
+const DRIBBBLE_TOKEN_KEY = 'dribbble_token'
+
 const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) => {
     const [query, setQuery] = useState('')
     const activePage = pageKey
@@ -40,6 +42,7 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
     const location = useLocation()
     const navigate = useNavigate()
     const suggestions = FEATURED_TERMS
+    const dribbbleToken = localStorage.getItem(DRIBBBLE_TOKEN_KEY)
 
     useEffect(() => {
         const params = new URLSearchParams(location.search)
@@ -52,13 +55,20 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
             setQ('')
             setLoading(false)
             setVisibilityCount(20)
+            if (activePage === 'dribbble') {
+                const callbackToken = params.get('token') || ''
+                if (callbackToken) {
+                    localStorage.setItem(DRIBBBLE_TOKEN_KEY, callbackToken)
+                    navigate({ pathname: '/dribbble', search: '' }, { replace: true })
+                }
+            }
             return
         }
 
         setQuery(routeQuery)
         setQ(routeQuery)
         setVisibilityCount(20)
-    }, [location.search])
+    }, [location.search, activePage, navigate])
 
     useEffect(() => {
         const fetchImages = async () => {
@@ -73,7 +83,12 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
                     return
                 }
 
-                const res = await axios.get(`${api}?query=${q}`)
+                const res = activePage === 'dribbble'
+                    ? await axios.get(`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000'}/api/dribbble/search`, {
+                        params: { query: q },
+                        headers: dribbbleToken ? { Authorization: `Bearer ${dribbbleToken}` } : undefined
+                    })
+                    : await axios.get(`${api}?query=${q}`)
                 const newImages = res.data.data
 
                 saveSearch(q, activePage, newImages)
@@ -86,7 +101,7 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
         }
 
         fetchImages()
-    }, [q, activePage])
+    }, [q, activePage, dribbbleToken])
 
     useEffect(() => {
         if (q) return
@@ -108,7 +123,12 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
                     let images = cached?.images || []
 
                     if (!images.length) {
-                        const res = await axios.get(`${api}?query=${encodeURIComponent(term)}`)
+                        const res = activePage === 'dribbble'
+                            ? await axios.get(`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000'}/api/dribbble/search`, {
+                                params: { query: term },
+                                headers: dribbbleToken ? { Authorization: `Bearer ${dribbbleToken}` } : undefined
+                            })
+                            : await axios.get(`${api}?query=${encodeURIComponent(term)}`)
                         images = res.data?.data || []
                     }
 
@@ -136,7 +156,7 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
         return () => {
             active = false
         }
-    }, [q, activePage])
+    }, [q, activePage, dribbbleToken])
 
     const handleSearch = () => {
         if (!query.trim()) return
@@ -173,6 +193,8 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
         setVisibilityCount(20)
     }
 
+    const canSearchDribbble = activePage !== 'dribbble' || Boolean(dribbbleToken)
+
     return (
         <div className="app-shell">
             <Seo
@@ -190,7 +212,13 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
             />
 
             <main className="page-main pt-10">
-                {showDribbbleOAuth && <DribbbleConnectButton />}
+                {showDribbbleOAuth && <DribbbleConnectButton connected={Boolean(dribbbleToken)} />}
+
+                {activePage === 'dribbble' && !dribbbleToken && (
+                    <div className="mx-auto mb-8 max-w-5xl rounded-2xl border border-yellow-400/20 bg-yellow-600/10 p-4 text-sm text-yellow-200">
+                        Connect Dribbble first. After OAuth completes, the token will be stored locally and you can search your Dribbble shots here.
+                    </div>
+                )}
 
                 {activePage === 'dribbble' && !showDribbbleOAuth && (
                     <div className="mb-6">
@@ -198,7 +226,7 @@ const SearchPinterest = ({ pageKey = 'pinterest', showDribbbleOAuth = false }) =
                     </div>
                 )}
 
-                {!q && !loading && (
+                {!q && !loading && canSearchDribbble && (
                     <SearchDiscovery
                         activePage={activePage}
                         homeTab={homeTab}

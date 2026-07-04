@@ -13,6 +13,11 @@ const ImageCard = ({ data, query }) => {
   // Extract URL from various possible API formats
   const ImageUrl = data.image || data.images || data.url || data.src || data;
   const [saved, setSaved] = useState(false);
+  const title = data.title || query || 'Inspiration'
+  const description = typeof data.description === 'string'
+    ? data.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+    : ''
+  const tags = Array.isArray(data.tags) ? data.tags.slice(0, 4).map((tag) => String(tag)) : []
 
   useEffect(() => {
     setSaved(isSaved(ImageUrl));
@@ -120,7 +125,7 @@ const ImageCard = ({ data, query }) => {
 
         <img 
           src={ImageUrl} 
-          alt={query || "Inspiration"} 
+          alt={title} 
           className='image-tile-media aspect-3/4 sm:aspect-auto sm:h-auto'
           loading="lazy"
           onError={(e) => {
@@ -128,6 +133,22 @@ const ImageCard = ({ data, query }) => {
             e.target.src = 'https://placehold.co/400x600/333/white?text=Inspiration';
           }}
         />
+      </div>
+
+      <div className="mt-3 space-y-2 px-1 pb-1">
+        <div className="text-sm font-semibold text-white line-clamp-2">{title}</div>
+        {description && (
+          <div className="text-xs leading-5 text-gray-400 line-clamp-3">{description}</div>
+        )}
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <span key={`${ImageUrl}-${tag}`} className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] uppercase tracking-[0.14em] text-gray-300">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Full-screen Lightbox using FullImageCard component */}
